@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>ig:@choq.yn · Laboratorio de Óptica Geométrica y Física 2D (Versión Móvil)</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body { margin: 0; padding: 0; background: #0a0322; }
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; min-height: 48px; min-width: 48px; }
+        html { font-size: clamp(14px, min(calc(4px + 1.2vw), calc(3px + 2vh)), 24px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; max-width: 100%; overflow-x: hidden; }
+
+        /* Fondo neón optimizado para celulares */
+        .app-bg {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 0, 170, 0.3), transparent 45%),
+                radial-gradient(circle at 85% 10%, rgba(0, 229, 255, 0.25), transparent 45%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 50%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 60vmax; height: 60vmax; border-radius: 9999px; filter: blur(70px); opacity: 0.2; animation: blobMove 15s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(4vw,-4vh) scale(1.05); } }
+
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(10px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        @keyframes owlBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+        @keyframes owlWingFlap { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.25s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.3s cubic-bezier(.2,.9,.3,1.2) both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-owlBlink { transform-box: fill-box; transform-origin: center; animation: owlBlink 4.2s infinite; }
+        .animate-owlWing { transform-box: fill-box; transform-origin: top center; animation: owlWingFlap 1.2s ease-in-out infinite; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-shake { animation: shake 0.3s ease-in-out 2; }
+
+        .thin-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
+
+        .safe-x { padding-left: max(0.5rem, env(safe-area-inset-left)); padding-right: max(0.5rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.4rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* Layout vertical optimizado para móviles (pantallas verticales) */
+        .mobile-shell { display: flex; flex-direction: column; width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+
+        /* KaTeX responsive */
+        .katex { font-weight: 800 !important; }
+        .m-inline .katex { font-size: 1em !important; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback, useMemo } = React;
+
+        const Icon = ({ paths, className = "", size = 22, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+        const InstagramIcon = (p) => <Icon {...p} paths='<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>' />;
+
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.03;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 700;
+                filter.connect(mainGain);
+                mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (!this.ctx || this.ctx.state !== 'running') return;
+                    const chord = chords[chordIndex];
+                    chordIndex = (chordIndex + 1) % chords.length;
+                    chord.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime;
+                        const delay = i * 0.2;
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.12, now + delay + 1.5);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 6);
+                        osc.connect(gain); gain.connect(filter);
+                        osc.start(now + delay); osc.stop(now + delay + 6);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle'; o.frequency.value = freq;
+                        o.connect(g); g.connect(this.ctx.destination);
+                        const startTime = now + (i * 0.06);
+                        g.gain.setValueAtTime(0, startTime);
+                        g.gain.linearRampToValueAtTime(0.14, startTime + 0.03);
+                        g.gain.linearRampToValueAtTime(0, startTime + 0.3);
+                        o.start(startTime); o.stop(startTime + 0.3);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(70, now + 0.15);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now); osc.stop(now + 0.15);
+                }
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.03, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
+
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+        const fmt = (x, dec = 0) => {
+            const s = Number(x).toFixed(dec);
+            let [ent, frac] = s.split('.');
+            const neg = ent.startsWith('-'); if (neg) ent = ent.slice(1);
+            if (ent.length > 3) ent = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+            return (neg ? '-' : '') + ent + (frac ? ',' + frac : '');
+        };
+
+        const IgLink = ({ className = "" }) => (
+            <a href="https://www.instagram.com/choq.yn/" target="_blank" rel="noopener noreferrer" 
+               className={`inline-flex items-center gap-1 text-[#ffe600] hover:text-[#fff] transition-colors underline decoration-dotted font-black ${className}`}>
+                <InstagramIcon size={15} /> ig:@choq.yn
+            </a>
+        );
+
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const lensGlow = isFinalStep ? '#34d399' : isHighlighting ? '#fde047' : '#38bdf8';
+            return (
+                <div className="relative flex flex-col items-center drop-shadow-lg select-none animate-robotFloat" aria-label="Búho Científico ig:@choq.yn">
+                    <svg width="48" height="52" viewBox="0 0 64 68" className="overflow-visible">
+                        <polygon points="15,18 10,5 24,14" fill="#7c3aed" stroke="#e9d5ff" strokeWidth="1.8" />
+                        <polygon points="49,18 54,5 40,14" fill="#7c3aed" stroke="#e9d5ff" strokeWidth="1.8" />
+                        <path d="M13,34 C4,36 3,50 14,54" fill="#6d28d9" stroke="#ddd6fe" strokeWidth="1.8" className="animate-owlWing" />
+                        <path d="M51,34 C60,36 61,50 50,54" fill="#6d28d9" stroke="#ddd6fe" strokeWidth="1.8" />
+                        <ellipse cx="32" cy="39" rx="20" ry="22" fill="#8b5cf6" stroke="#ffffff" strokeWidth="2.2" />
+                        <ellipse cx="32" cy="45" rx="12" ry="13" fill="#f5d0fe" />
+                        <circle cx="23" cy="28" r="8.5" fill="#0f172a" stroke={lensGlow} strokeWidth="2.6" />
+                        <circle cx="41" cy="28" r="8.5" fill="#0f172a" stroke={lensGlow} strokeWidth="2.6" />
+                        <line x1="31.5" y1="28" x2="32.5" y2="28" stroke="#fde047" strokeWidth="2.5" />
+                        <g className="animate-owlBlink">
+                            <circle cx="23" cy="28" r="3.6" fill={lensGlow} />
+                            <circle cx="41" cy="28" r="3.6" fill={lensGlow} />
+                        </g>
+                        <polygon points="32,31 27,38 37,38" fill="#fbbf24" stroke="#92400e" strokeWidth="1.2" />
+                    </svg>
+                </div>
+            );
+        };
+
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block text-center my-1' : 'inline'} tex-wrap ${className}`} />;
+        });
+
+        const Tx = ({ text, hl = 'text-[#ff2e93]' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className="m-inline"><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false }) => (
+            <div className="flex items-end gap-2.5 my-1">
+                <div className="shrink-0"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div className="relative flex-1 bg-white text-slate-900 rounded-2xl rounded-bl-sm px-3 py-2 font-bold text-xs sm:text-sm leading-snug border-2 border-[#00f0ff] shadow-md">
+                    <Tx text={text} />
+                </div>
+            </div>
+        );
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 50 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 30 - 15)}%`,
+                tx: `${(Math.random() - 0.5) * 300}px`, ty: `${(Math.random() - 1) * 400}px`,
+                rot: `${Math.random() * 360}deg`, delay: `${Math.random() * 0.1}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className="absolute w-3 h-3 rounded-full animate-confettiExplosion"
+                            style={{ backgroundColor: p.color, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '50%' }} />
+                    ))}
+                </div>
+            );
+        });
+
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 1800); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-800'
+            }[kind];
+            return <button onClick={onClick} disabled={disabled} className={`min-h-[44px] ${small ? 'px-2.5 text-xs' : 'px-4 text-sm'} py-2 rounded-xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+
+        const MuteBtn = ({ muted, onClick }) => (
+            <button onClick={onClick} aria-label={muted ? 'Activar sonido' : 'Silenciar'} className="w-11 h-11 rounded-xl bg-white/10 border-2 border-white/30 text-white flex items-center justify-center active:scale-95">
+                {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+        );
+
+        const OPTICS_EXPERIMENTS = [
+            {
+                id: 'single', num: 1, emoji: '🔍', color: '#00c8ff', short: 'Lente Única', tag: 'Convergente / Divergente',
+                stmt: 'Experimenta con una lente: arrastra el **Objeto** o el **Foco $F$** y observa imágenes reales y virtuales.',
+                preview: String.raw`\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}`,
+                guide: 'Arrastra el objeto amarillo o el foco $F$ en el gráfico. Si $d_o > f$, la imagen es **real e invertida**; si $d_o < f$, actúa como **lupa**.',
+                challenge: { q: 'Si $f = 10\\text{ cm}$ y $d_o = 20\\text{ cm}$ (en $2F$), ¿cuál es la distancia $d_i$ (en cm)?', ans: 20, unit: 'cm' }
+            },
+            {
+                id: 'eye_normal', num: 2, emoji: '👁️', color: '#22e07a', short: 'Ojo Normal', tag: 'Acomodación',
+                stmt: 'Observa cómo el **cristalino** ajusta su focal ($f_{\\text{ojo}}$) para enfocar sobre la **retina** a cualquier distancia.',
+                preview: String.raw`d_{\text{retina}} = 17{,}0\text{ mm}`,
+                guide: 'En el ojo emétrope, los músculos ciliares curvan el cristalino para que la imagen forme exactamente sobre la retina.',
+                challenge: { q: 'Para un objeto lejano con rayos paralelos y retina a $17\\text{ cm}$, ¿cuál debe ser la focal $f$ (en cm)?', ans: 17, unit: 'cm' }
+            },
+            {
+                id: 'eye_myopia', num: 3, emoji: '👓', color: '#ff3df2', short: 'Miopía', tag: 'Lente Divergente',
+                stmt: 'En el ojo **miope**, los rayos convergen **delante de la retina**. Usa una **lente divergente** para corregirlo.',
+                preview: String.raw`f_{\text{corr}} < 0`,
+                guide: 'La lente divergente abre ligeramente los rayos luminosos antes de entrar al ojo para retrasar el punto focal sobre la retina.',
+                challenge: { q: 'Si la lente correctora tiene focal $f = -25\\text{ cm} = -0{,}25\\text{ m}$, ¿cuántas dioptrías ($P = 1/f$) tiene?', ans: -4, unit: 'D' }
+            },
+            {
+                id: 'eye_hyperopia', num: 4, emoji: '🥽', color: '#ffb800', short: 'Hipermetropía', tag: 'Lente Convergente',
+                stmt: 'En el ojo **hipermétrope**, los rayos convergen **detrás de la retina**. Usa una **lente convergente** para adelantar el enfoque.',
+                preview: String.raw`f_{\text{corr}} > 0`,
+                guide: 'La lente convergente aporta la potencia extra necesaria para que el enfoque converja exactamente en la retina.',
+                challenge: { q: 'Una lente correctora tiene $f = +50\\text{ cm} = 0{,}5\\text{ m}$. ¿Cuál es su potencia en dioptrías ($P = 1/f$)?', ans: 2, unit: 'D' }
+            },
+            {
+                id: 'telescope', num: 5, emoji: '🔭', color: '#a855f7', short: 'Telescopio', tag: 'Objetivo + Ocular',
+                stmt: 'Sistema compuesto por un **objetivo** de focal larga ($f_1$) y un **ocular** de focal corta ($f_2$).',
+                preview: String.raw`M = -\frac{f_{\text{obj}}}{f_{\text{oc}}}`,
+                guide: 'El objetivo crea una imagen real intermedia que el ocular amplifica con un gran aumento angular $M = -f_1 / f_2$.',
+                challenge: { q: 'Si $f_1 = 24\\text{ cm}$ y $f_2 = 6\\text{ cm}$, ¿cuál es el aumento angular absoluto $|M|$?', ans: 4, unit: '×' }
+            },
+            {
+                id: 'microscope', num: 6, emoji: '🔬', color: '#ff6b4a', short: 'Microscopio', tag: 'Doble Amplificación',
+                stmt: 'Combina un **objetivo** microscópico ($f_1$) y un **ocular** ($f_2$) para muestras cercanas.',
+                preview: String.raw`m_{\text{total}} = m_{\text{obj}} \cdot m_{\text{oc}}`,
+                guide: 'El objetivo produce una primera imagen real aumentada que el ocular vuelve a magnificar.',
+                challenge: { q: 'Si el objetivo da $10\\times$ y el ocular $5\\times$, ¿cuál es el aumento total $m_{\\text{total}}$?', ans: 50, unit: '×' }
+            }
+        ];
+
+        const LENS_MATERIALS = [
+            { name: 'Agua', n: 1.33 }, { name: 'Acrílico', n: 1.49 }, { name: 'Vidrio Crown', n: 1.52 }, { name: 'Diamante', n: 2.42 }
+        ];
+
+        const Lab = ({ idx, setIdx, done, markDone, muted, toggleMute, goHome }) => {
+            const exp = OPTICS_EXPERIMENTS[idx];
+            const [confetti, fire] = useConfetti();
+
+            const [physicsMode, setPhysicsMode] = useState('ideal');
+            const [materialIdx, setMaterialIdx] = useState(2);
+            const [doVal, setDoVal] = useState(24.0);
+            const [fVal, setFVal] = useState(11.0);
+            const [aperturePct, setAperturePct] = useState(90);
+
+            const [eyeAccomm, setEyeAccomm] = useState(17.0);
+            const [useCorrectiveLens, setUseCorrectiveLens] = useState(true);
+
+            const [viewTab, setViewTab] = useState('graphic'); // 'graphic' | 'controls' | 'equations' | 'help' | 'glossary'
+            const [retoInput, setRetoInput] = useState('');
+            const [retoRes, setRetoRes] = useState(null);
+            const [robotMsg, setRobotMsg] = useState(null);
+            const [dragging, setDragging] = useState(false);
+            const svgRef = useRef(null);
+
+            useEffect(() => {
+                setRobotMsg(null); setRetoInput(''); setRetoRes(null);
+                if (exp.id === 'single') { setDoVal(24.0); setFVal(11.0); }
+                else if (exp.id === 'eye_normal') { setDoVal(30.0); setEyeAccomm(17.0); }
+                else if (exp.id === 'eye_myopia') { setDoVal(32.0); setUseCorrectiveLens(true); }
+                else if (exp.id === 'eye_hyperopia') { setDoVal(16.0); setUseCorrectiveLens(true); }
+                else if (exp.id === 'telescope') { setDoVal(36.0); setFVal(18.0); }
+                else if (exp.id === 'microscope') { setDoVal(9.0); setFVal(6.5); }
+            }, [exp.id]);
+
+            const nLens = LENS_MATERIALS[materialIdx].n;
+            const effectiveFocal = useMemo(() => {
+                if (exp.id === 'eye_normal') return eyeAccomm;
+                if (exp.id === 'eye_myopia') return useCorrectiveLens ? 17.0 : 12.2;
+                if (exp.id === 'eye_hyperopia') return useCorrectiveLens ? 17.0 : 23.5;
+                return fVal;
+            }, [exp.id, eyeAccomm, useCorrectiveLens, fVal]);
+
+            const diVal = useMemo(() => {
+                const denom = doVal - effectiveFocal;
+                if (Math.abs(denom) < 0.08) return effectiveFocal >= 0 ? 300 : -300;
+                return (effectiveFocal * doVal) / denom;
+            }, [doVal, effectiveFocal]);
+
+            const magVal = useMemo(() => (Math.abs(doVal) < 0.08 ? 1 : -diVal / doVal), [diVal, doVal]);
+            const isReal = diVal > 0 && Math.abs(diVal) < 200;
+            const isInverted = magVal < 0;
+            const powerDiopters = Math.abs(effectiveFocal) > 0.1 ? (100 / effectiveFocal) : 0;
+
+            const handleTouchMove = (e) => {
+                if (!dragging || !svgRef.current) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const rect = svgRef.current.getBoundingClientRect();
+                const viewX = ((clientX - rect.left) / rect.width) * 400;
+                const ox = 200;
+                const scale = 7.5;
+                const cm = (viewX - ox) / scale;
+                setDoVal(Number(Math.max(3, Math.min(32, Math.abs(cm))).toFixed(1)));
+            };
+
+            const checkReto = () => {
+                const val = parseFloat(retoInput.replace(',', '.').trim());
+                const ok = Math.abs(val - exp.challenge.ans) < 0.08;
+                setRetoRes(ok);
+                sfx(ok ? 'success' : 'pop-reverse');
+                if (ok) {
+                    fire();
+                    markDone(exp.id);
+                    setRobotMsg(`¡Correcto! La respuesta es **${fmt(exp.challenge.ans)} ${exp.challenge.unit}**. 🎉`);
+                } else {
+                    setRobotMsg('Casi… Revisa la pestaña de Fórmulas. 💪');
+                }
+            };
+
+            return (
+                <div className="mobile-shell app-bg safe-x safe-t safe-b">
+                    {confetti}
+
+                    {/* Cabecera Móvil Compacta */}
+                    <header className="flex items-center justify-between px-3 py-2 bg-[#070d1f]/90 border-b border-white/15">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} aria-label="Portada" className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white">
+                            <Home size={20} />
+                        </button>
+                        <div className="text-center truncate px-2">
+                            <div className="text-[11px] font-black"><IgLink /></div>
+                            <div className="text-xs neon-text font-black truncate">Óptica Geométrica 2D</div>
+                        </div>
+                        <MuteBtn muted={muted} onClick={toggleMute} />
+                    </header>
+
+                    {/* Selector Horizontal de Módulos (Desplazable) */}
+                    <nav className="flex gap-1.5 px-3 py-2 overflow-x-auto thin-scroll bg-[#0a0322]/80 shrink-0">
+                        {OPTICS_EXPERIMENTS.map((item, i) => (
+                            <button key={item.id} onClick={() => { sfx('swoosh'); setIdx(i); setViewTab('graphic'); }}
+                                className={`shrink-0 px-3 py-1.5 rounded-xl font-black text-xs border transition-all flex items-center gap-1 ${i === idx ? 'bg-white text-slate-950 border-white scale-105' : 'bg-white/10 text-white border-white/20'}`}>
+                                <span>{item.emoji}</span>
+                                <span>M{item.num}</span>
+                                {done.includes(item.id) && <span className="text-[10px] text-emerald-400">✓</span>}
+                            </button>
+                        ))}
+                    </nav>
+
+                    {/* Pestañas de Navegación del Módulo Actual */}
+                    <div className="grid grid-cols-5 gap-1 px-3 py-1.5 bg-[#070d1f] shrink-0 border-b border-white/10">
+                        <button onClick={() => { sfx('pop'); setViewTab('graphic'); }} className={`py-1.5 rounded-lg text-[11px] font-black ${viewTab === 'graphic' ? 'bg-[#ff2e93] text-white' : 'bg-white/10 text-white/80'}`}>📊 Gráfico</button>
+                        <button onClick={() => { sfx('pop'); setViewTab('controls'); }} className={`py-1.5 rounded-lg text-[11px] font-black ${viewTab === 'controls' ? 'bg-[#ff2e93] text-white' : 'bg-white/10 text-white/80'}`}>🎛️ Cont.</button>
+                        <button onClick={() => { sfx('pop'); setViewTab('equations'); }} className={`py-1.5 rounded-lg text-[11px] font-black ${viewTab === 'equations' ? 'bg-[#ff2e93] text-white' : 'bg-white/10 text-white/80'}`}>∑ Fórm.</button>
+                        <button onClick={() => { sfx('pop'); setViewTab('help'); }} className={`py-1.5 rounded-lg text-[11px] font-black ${viewTab === 'help' ? 'bg-[#ff2e93] text-white' : 'bg-white/10 text-white/80'}`}>❓ Ayuda</button>
+                        <button onClick={() => { sfx('pop'); setViewTab('glossary'); }} className={`py-1.5 rounded-lg text-[11px] font-black ${viewTab === 'glossary' ? 'bg-[#ff2e93] text-white' : 'bg-white/10 text-white/80'}`}>📖 Datos</button>
+                    </div>
+
+                    {/* Contenido Principal Móvil */}
+                    <main className="flex-1 min-h-0 flex flex-col p-3 gap-2 overflow-y-auto thin-scroll">
+                        
+                        {/* 1. VISTA GRÁFICO (Banco Óptico 2D Adaptado a Celular) */}
+                        {viewTab === 'graphic' && (
+                            <div className="flex flex-col gap-2.5 animate-popIn">
+                                <div className="bg-[#070d1f] p-2.5 rounded-2xl border-2 border-cyan-400/40 shadow-md">
+                                    <div className="flex justify-between items-center mb-1 text-[11px] font-black text-cyan-300">
+                                        <span>🔍 Banco Óptico 2D (Toca y arrastra el objeto)</span>
+                                        <span>dₒ: {fmt(doVal, 1)} cm</span>
+                                    </div>
+                                    <div className="relative w-full h-[220px] rounded-xl overflow-hidden bg-[#050914] border border-cyan-500/30">
+                                        <svg ref={svgRef} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet"
+                                            onTouchStart={() => setDragging(true)} onTouchMove={handleTouchMove} onTouchEnd={() => setDragging(false)}
+                                            onMouseDown={() => setDragging(true)} onMouseMove={handleTouchMove} onMouseUp={() => setDragging(false)}
+                                            className="w-full h-full select-none cursor-pointer">
+                                            
+                                            <line x1="10" y1="110" x2="390" y2="110" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeDasharray="6 4" />
+
+                                            {(() => {
+                                                const scale = 7.5;
+                                                const ox = 200;
+                                                const oy = 110;
+                                                const objX = ox - doVal * scale;
+                                                const objTopY = oy - 42;
+                                                const fPx = effectiveFocal * scale;
+                                                const halfAp = 55 * (aperturePct / 100);
+                                                const imgX = ox + diVal * scale;
+                                                const imgTopY = oy - Math.max(-80, Math.min(80, magVal * 42));
+
+                                                return (
+                                                    <g>
+                                                        {/* Foco */}
+                                                        <circle cx={ox - fPx} cy={oy} r="4.5" fill="#fde047" />
+                                                        <text x={ox - fPx} y={oy + 16} textAnchor="middle" fontSize="10" fill="#fde047">F</text>
+
+                                                        {/* Lente */}
+                                                        <ellipse cx={ox} cy={oy} rx="6" ry={halfAp} fill="rgba(56,189,248,0.25)" stroke="#00f0ff" strokeWidth="2.5" />
+
+                                                        {/* Rayos principales */}
+                                                        <polyline points={`${objX},${objTopY} ${ox},${objTopY} 380,${objTopY + (oy - objTopY)*0.5}`} fill="none" stroke="#22c55e" strokeWidth="2" opacity="0.85" />
+                                                        <line x1={objX} y1={objTopY} x2="380" y2={oy + (oy - objTopY)*(80/(ox - objX || 1))} stroke="#c084fc" strokeWidth="1.8" />
+
+                                                        {/* Objeto */}
+                                                        <line x1={objX} y1={oy} x2={objX} y2={objTopY} stroke="#ffe600" strokeWidth="4" strokeLinecap="round" />
+                                                        <polygon points={`${objX},${objTopY - 6} ${objX - 5},${objTopY + 4} ${objX + 5},${objTopY + 4}`} fill="#ffe600" />
+                                                        <text x={objX} y={oy + 16} textAnchor="middle" fontSize="10" fill="#ffe600">Objeto</text>
+
+                                                        {/* Imagen */}
+                                                        {Math.abs(imgX - ox) < 190 && (
+                                                            <g>
+                                                                <line x1={imgX} y1={oy} x2={imgX} y2={imgTopY} stroke={isReal ? '#22e07a' : '#ff3df2'} strokeWidth="3.5" />
+                                                                <text x={imgX} y={oy + (magVal >= 0 ? 16 : -10)} textAnchor="middle" fontSize="10" fill={isReal ? '#6ee7b7' : '#f9a8d4'}>
+                                                                    {isReal ? 'Real' : 'Virtual'}
+                                                                </text>
+                                                            </g>
+                                                        )}
+                                                    </g>
+                                                );
+                                            })()}
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                {/* Tarjetas de telemetría móvil */}
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="bg-white/10 p-2 rounded-xl border border-white/15">
+                                        <div className="text-[10px] font-black uppercase text-cyan-300">Naturaleza</div>
+                                        <div className="text-xs font-black">{isReal ? 'Real' : 'Virtual'} · {isInverted ? 'Invertida' : 'Derecha'}</div>
+                                    </div>
+                                    <div className="bg-white/10 p-2 rounded-xl border border-white/15">
+                                        <div className="text-[10px] font-black uppercase text-amber-300">Focal f</div>
+                                        <div className="text-xs font-black">{fmt(effectiveFocal, 1)} cm</div>
+                                    </div>
+                                    <div className="bg-white/10 p-2 rounded-xl border border-white/15">
+                                        <div className="text-[10px] font-black uppercase text-emerald-300">Imagen dᵢ</div>
+                                        <div className="text-xs font-black">{fmt(diVal, 1)} cm</div>
+                                    </div>
+                                    <div className="bg-white/10 p-2 rounded-xl border border-white/15">
+                                        <div className="text-[10px] font-black uppercase text-pink-300">Aumento m</div>
+                                        <div className="text-xs font-black">{fmt(magVal, 2)}×</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 2. VISTA CONTROLES Y RETO */}
+                        {viewTab === 'controls' && (
+                            <div className="flex flex-col gap-2.5 animate-popIn">
+                                <div className="bg-white text-slate-900 p-3 rounded-2xl shadow-md flex flex-col gap-2">
+                                    <div className="text-xs font-black uppercase text-purple-700">🎛️ Parámetros de Simulación</div>
+                                    <label className="flex flex-col gap-1 text-xs font-bold">
+                                        <div className="flex justify-between"><span>Distancia Objeto (dₒ)</span><span className="text-purple-700 font-black">{fmt(doVal, 1)} cm</span></div>
+                                        <input type="range" min="4" max="32" step="0.5" value={doVal} onChange={e => setDoVal(Number(e.target.value))} className="accent-purple-600 h-2" />
+                                    </label>
+                                    <label className="flex flex-col gap-1 text-xs font-bold">
+                                        <div className="flex justify-between"><span>Distancia Focal (f)</span><span className="text-purple-700 font-black">{fmt(effectiveFocal, 1)} cm</span></div>
+                                        <input type="range" min="4" max="22" step="0.5" value={fVal} onChange={e => setFVal(Number(e.target.value))} className="accent-purple-600 h-2" />
+                                    </label>
+                                    <label className="flex flex-col gap-1 text-xs font-bold">
+                                        <div className="flex justify-between"><span>Apertura del Diafragma</span><span className="text-cyan-700 font-black">{aperturePct}%</span></div>
+                                        <input type="range" min="40" max="100" step="5" value={aperturePct} onChange={e => setAperturePct(Number(e.target.value))} className="accent-cyan-600 h-2" />
+                                    </label>
+                                </div>
+
+                                {/* Reto interactivo */}
+                                <div className="bg-white text-slate-900 p-3 rounded-2xl shadow-md flex flex-col gap-2 border-2 border-purple-300">
+                                    <div className="text-xs font-black uppercase text-[#7c3aed]">🎯 Reto del Módulo</div>
+                                    <p className="text-xs font-bold leading-snug"><Tx text={exp.challenge.q} /></p>
+                                    <div className="flex items-center gap-2">
+                                        <input value={retoInput} onChange={e => { setRetoInput(e.target.value); setRetoRes(null); }}
+                                            inputMode="decimal" placeholder="Respuesta"
+                                            className="flex-1 h-10 px-3 rounded-xl border-2 border-purple-300 font-black text-sm bg-purple-50 text-slate-900 outline-none" />
+                                        <span className="font-black text-xs">{exp.challenge.unit}</span>
+                                        <BigBtn kind="lime" small onClick={checkReto} disabled={!retoInput.trim()}>Comprobar</BigBtn>
+                                    </div>
+                                    {retoRes !== null && (
+                                        <div className={`font-black text-xs text-center ${retoRes ? 'text-emerald-600' : 'text-rose-600 animate-shake'}`}>
+                                            {retoRes ? '✅ ¡Respuesta Correcta! ¡Módulo superado!' : '❌ Incorrecto. Revisa las fórmulas.'}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 3. VISTA ECUACIONES */}
+                        {viewTab === 'equations' && (
+                            <div className="flex flex-col gap-2.5 animate-popIn text-slate-900">
+                                <div className="bg-white p-3 rounded-2xl shadow-md flex flex-col gap-1.5">
+                                    <div className="text-xs font-black uppercase text-[#c026d3]">1. Ecuación de Lentes Delgadas</div>
+                                    <Tex block tex={String.raw`\dfrac{1}{f} = \dfrac{1}{d_o} + \dfrac{1}{d_i}`} />
+                                    <div className="text-[11px] font-bold text-slate-600">Relaciona la focal de la lente con las posiciones de objeto e imagen.</div>
+                                </div>
+                                <div className="bg-white p-3 rounded-2xl shadow-md flex flex-col gap-1.5">
+                                    <div className="text-xs font-black uppercase text-[#c026d3]">2. Aumento y Potencia Óptica</div>
+                                    <Tex block tex={String.raw`m = -\dfrac{d_i}{d_o} = ${fmt(magVal, 2)}\times`} />
+                                    <Tex block tex={String.raw`P = \dfrac{1}{f} = ${fmt(powerDiopters, 2)}\text{ D}`} />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 4. VISTA AYUDA */}
+                        {viewTab === 'help' && (
+                            <div className="bg-white text-slate-900 p-3 rounded-2xl shadow-md flex flex-col gap-2 text-xs font-bold leading-relaxed animate-popIn">
+                                <div className="text-xs font-black uppercase text-[#7c3aed] border-b pb-1">❓ Guía de Uso Móvil</div>
+                                <p>• <strong>Gráfico Interactivo:</strong> Toca o arrastra sobre el diagrama del banco óptico para mover el objeto en tiempo real.</p>
+                                <p>• <strong>Pestañas Móviles:</strong> Alterna entre Gráfico, Controles, Fórmulas, Ayuda y Datos con la barra superior.</p>
+                                <p>• <strong>Audio y Retos:</strong> Resuelve el reto de cada módulo para registrar tu avance institucional de <IgLink />.</p>
+                            </div>
+                        )}
+
+                        {/* 5. VISTA GLOSARIO / DATOS */}
+                        {viewTab === 'glossary' && (
+                            <div className="bg-white text-slate-900 p-3 rounded-2xl shadow-md flex flex-col gap-2 text-xs font-bold leading-relaxed animate-popIn">
+                                <div className="text-xs font-black uppercase text-[#7c3aed] border-b pb-1">📖 Glosario de Parámetros</div>
+                                <p>• <strong>$d_o$ (Objeto):</strong> <span className="text-purple-700 font-black">{fmt(doVal, 1)} cm</span>. Distancia del objeto a la lente.</p>
+                                <p>• <strong>$d_i$ (Imagen):</strong> <span className="text-emerald-700 font-black">{fmt(diVal, 1)} cm</span>. Posición de formación de imagen.</p>
+                                <p>• <strong>$f$ (Focal):</strong> <span className="text-amber-700 font-black">{fmt(effectiveFocal, 1)} cm</span>. Distancia focal efectiva.</p>
+                                <p>• <strong>$m$ (Aumento):</strong> <span className="text-pink-700 font-black">{fmt(magVal, 2)}×</span>. Relación de tamaño.</p>
+                                <p>• <strong>$n_l$ (Refracción):</strong> <span className="text-cyan-700 font-black">{fmt(nLens, 2)}</span>. Índice del material de la lente.</p>
+                            </div>
+                        )}
+
+                        <RobotSays text={robotMsg || exp.guide} step={retoRes ? 2 : 1} maxSteps={2} highlight={!!robotMsg} />
+
+                    </main>
+
+                    {/* Navegación Inferior Móvil */}
+                    <footer className="flex items-center justify-between px-3 py-2 bg-[#070d1f] border-t border-white/15 gap-2 shrink-0">
+                        <BigBtn kind="violet" small onClick={() => { sfx('pop-reverse'); setIdx(Math.max(0, idx - 1)); }} disabled={idx === 0}>
+                            <ChevronLeft size={18} /><span>Ant.</span>
+                        </BigBtn>
+                        <span className="text-xs font-black text-white/90">Módulo {idx + 1} de {OPTICS_EXPERIMENTS.length}</span>
+                        <BigBtn kind={idx === OPTICS_EXPERIMENTS.length - 1 ? 'ok' : 'hot'} small
+                            onClick={() => { sfx('swoosh'); if (idx < OPTICS_EXPERIMENTS.length - 1) setIdx(idx + 1); else goHome(); }}>
+                            <span>{idx < OPTICS_EXPERIMENTS.length - 1 ? 'Sig.' : 'Portada'}</span><ChevronRight size={18} />
+                        </BigBtn>
+                    </footer>
+                </div>
+            );
+        };
+
+        const Cover = ({ start, done, muted, toggleMute }) => (
+            <div className="mobile-shell app-bg safe-x safe-t safe-b justify-between p-4">
+                <div className="flex justify-end"><MuteBtn muted={muted} onClick={toggleMute} /></div>
+                
+                <div className="flex flex-col items-center text-center gap-3 my-auto">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-yellow-300/60 font-black text-[#ffe600] text-xs">
+                        <Rocket size={14} /> <IgLink />
+                    </div>
+                    <h1 className="font-black uppercase tracking-tight text-2xl sm:text-3xl leading-tight">
+                        <span className="neon-text-big">Laboratorio de Óptica</span><br />
+                        <span className="neon-text-big">Geométrica y Física 2D</span>
+                    </h1>
+                    <p className="text-white/80 font-bold text-xs">
+                        Lentes, Ley de Snell, Ojo Humano, Telescopio y Microscopio optimizados para móvil.
+                    </p>
+                    <div className="w-full">
+                        <RobotSays text="¡Hola! Soy el **Búho Óptico de ig:@choq.yn**. Selecciona un módulo y experimenta directamente desde tu celular. 🦉✨" step={1} maxSteps={2} />
+                    </div>
+                    <BigBtn kind="hot" onClick={() => start(0)} className="w-full py-3 text-base shadow-lg mt-2">
+                        🚀 ¡Iniciar Laboratorio Móvil!
+                    </BigBtn>
+                </div>
+
+                <footer className="text-center text-[10px] font-bold text-white/4ating">
+                    <IgLink /> · Versión Móvil 2026
+                </footer>
+            </div>
+        );
+
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [idx, setIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [done, setDone] = useState(() => {
+                try { return JSON.parse(localStorage.getItem('tp20_optica_mob_done') || '[]'); } catch (e) { return []; }
+            });
+
+            const markDone = useCallback((id) => setDone(d => {
+                if (d.includes(id)) return d;
+                const n = [...d, id];
+                try { localStorage.setItem('tp20_optica_mob_done', JSON.stringify(n)); } catch (e) {}
+                return n;
+            }), []);
+
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const start = (i) => { AudioController.init(); AudioController.startBGM(); sfx('swoosh'); setIdx(i); setView('lab'); window.scrollTo(0, 0); };
+            const pick = (i) => { setIdx(i); window.scrollTo(0, 0); };
+
+            return (
+                <div className="screen-min overflow-x-hidden font-['Nunito']">
+                    {view === 'cover'
+                        ? <Cover start={start} done={done} muted={muted} toggleMute={toggleMute} />
+                        : <Lab key={idx} idx={idx} setIdx={pick} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
